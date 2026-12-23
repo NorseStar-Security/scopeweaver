@@ -1,6 +1,7 @@
 package db
 
 import (
+	"context"
 	"database/sql"
 	"encoding/json"
 	"time"
@@ -49,17 +50,14 @@ type InterceptDetail struct {
 	Audit *InterceptAudit `json:"audit"`
 }
 
-func (d *DB) GetInterceptDetail(id int64) (*InterceptDetail, error) {
+func scanInterceptDetail(row interface{ Scan(...any) error }) (*InterceptDetail, error) {
 	var out InterceptDetail
 	var raw []byte
-	err := d.QueryRow(approvalRowSelectWithAudit+` WHERE ip.id=$1`, id).Scan(
+	err := row.Scan(
 		&out.ID, &out.RuleID, &out.ConversationID, &out.TaskID, &out.AgentName,
 		&out.ToolName, &out.ToolInput, &out.Status, &out.Reason, &out.DecidedAt, &out.CreatedAt,
 		&out.DecisionSource, &out.ConvTitle, &out.ConvAgentKey, &out.RuleName, &raw,
 	)
-	if err == sql.ErrNoRows {
-		return nil, nil
-	}
 	if err != nil {
 		return nil, err
 	}
@@ -69,6 +67,35 @@ func (d *DB) GetInterceptDetail(id int64) (*InterceptDetail, error) {
 		}
 	}
 	return &out, nil
+}
+
+func (d *DB) GetInterceptDetail(id int64) (*InterceptDetail, error) {
+	out, err := scanInterceptDetail(d.QueryRow(approvalRowSelectWithAudit+` WHERE ip.id=$1`, id))
+	if err == sql.ErrNoRows {
+		return nil, nil
+	}
+	return out, err
+}
+
+// EachInterceptDetail visits every matching record, newest first, without loading
+// the history into memory. taskID "" covers all tasks and conversations.
+func (d *DB) EachInterceptDetail(ctx context.Context, taskID string, filter InterceptApprovalFilter, visit func(*InterceptDetail) error) error {
+	where, args := filter.where(taskID)
+	rows, err := d.QueryContext(ctx, approvalRowSelectWithAudit+where+` ORDER BY ip.created_at DESC, ip.id DESC`, args...)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		record, err := scanInterceptDetail(rows)
+		if err != nil {
+			return err
+		}
+		if err := visit(record); err != nil {
+			return err
+		}
+	}
+	return rows.Err()
 }
 
 // ResolveIntercept atomically settles a pending request. A timeout cannot

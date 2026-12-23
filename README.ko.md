@@ -79,6 +79,11 @@ LLM 멀티 에이전트 기반 자율 침투 테스트 시스템 (Go 백엔드 +
 [AegisHook의 승인 상세 컴포넌트](https://github.com/RuoJi6/AegisHook/blob/main/web/src/components/CallDetail.vue)를
 따르며, 업스트림 컴포넌트와 테마를 그대로 사용합니다.
 
+명령, 이유, 일치한 규칙, 작업 ID, `#기록 번호`로 기록을 검색하고 상태, 결정 주체, 요청 날짜로 범위를 좁힐 수 있습니다.
+**내보내기**는 화면에 보이는 페이지만이 아니라 조건에 맞는 모든 기록을 CSV 또는 JSON으로 저장합니다. 파일에는 기록된
+도구 매개변수와 결과가 들어 있으므로 감사 기록과 똑같이 관리하세요. 같은 내보내기를
+`GET /api/intercept/export?format=csv|json`에서도 사용할 수 있습니다.
+
 ## 자산 동기화 (ScopeSentry)
 
 [ScopeSentry](https://github.com/Autumn-27/ScopeSentry)에서 자산 데이터를 직접 동기화할 수 있어,

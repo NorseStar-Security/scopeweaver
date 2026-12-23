@@ -4,6 +4,16 @@ This is the translated upstream ARTEX history from baseline `160fe13`, preservin
 
 ## [Unreleased]
 
+### Searchable, exportable approval records and a clearer first run
+
+#### Added
+- Approval records can be searched by command, reason, rule, task ID or `#record number`, narrowed by request date, and exported in full as CSV or JSON (`GET /api/intercept/export`). An export that fails part-way is aborted instead of being saved as a complete file.
+- The dashboard shows a setup guide until a model is connected and a task exists, and the new-task form warns when no model is connected.
+
+#### Changed
+- The task list names each task by its name or description and keeps every value and action visible on narrow screens, where a **Sort by** control replaces the column headers. On wide screens the title replaces the view-details button. Loading and server failures are no longer shown as an empty list.
+- Status badges have darker light-mode text in every screen. The dashboard uses larger, higher-contrast text, counts all recorded traffic, and labels its finding total "Findings" because it includes unreviewed ones.
+
 ### Paused tasks stay paused when the server is rebuilt (#94)
 
 #### Fixed

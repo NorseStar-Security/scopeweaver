@@ -80,6 +80,11 @@ cards shown inside conversations all expand to show full detail. The presentatio
 [approval-detail component from AegisHook](https://github.com/RuoJi6/AegisHook/blob/main/web/src/components/CallDetail.vue),
 reusing the upstream component and theme.
 
+Search the records by command, reason, matched rule, task ID or `#record number`, and narrow them by
+status, decision source and request date. **Export** saves every matching record, not only the page on
+screen, as CSV or JSON. The file contains the recorded tool parameters and results, so handle it like
+the audit trail itself. The same export is available at `GET /api/intercept/export?format=csv|json`.
+
 ## Asset sync (ScopeSentry)
 
 You can sync asset data directly from [ScopeSentry](https://github.com/Autumn-27/ScopeSentry),

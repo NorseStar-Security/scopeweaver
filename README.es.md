@@ -82,6 +82,12 @@ mostradas en las conversaciones se expanden para mostrar todos los detalles. La 
 [componente de detalles de aprobación de AegisHook](https://github.com/RuoJi6/AegisHook/blob/main/web/src/components/CallDetail.vue),
 reutilizando el componente y tema originales.
 
+Busque registros por comando, motivo, regla coincidente, ID de tarea o `#número de registro`, y
+acótelos por estado, origen de la decisión y fecha de solicitud. **Exportar** guarda todos los registros
+coincidentes, no solo la página visible, en CSV o JSON. El archivo contiene los parámetros y resultados
+registrados de las herramientas, así que protéjalo igual que el propio registro de auditoría. La misma
+exportación está disponible en `GET /api/intercept/export?format=csv|json`.
+
 ## Sincronización de activos (ScopeSentry)
 
 Puedes sincronizar datos de activos directamente desde [ScopeSentry](https://github.com/Autumn-27/ScopeSentry),
