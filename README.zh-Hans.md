@@ -64,6 +64,10 @@
 
 <a id="asset-sync-scopesentry"></a>
 
+可按命令、原因、匹配规则、任务 ID 或 `#记录编号` 搜索记录，并按状态、决策来源和请求日期缩小范围。
+**导出**会将所有符合条件的记录（而不只是当前页）保存为 CSV 或 JSON。文件包含已记录的工具参数和结果，请像对待审计记录一样妥善保管。
+也可通过 `GET /api/intercept/export?format=csv|json` 执行相同的导出。
+
 ## 资产同步（ScopeSentry）
 
 可直接从 [ScopeSentry](https://github.com/Autumn-27/ScopeSentry) 同步资产数据，避免重复搜集：
