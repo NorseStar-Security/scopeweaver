@@ -66,6 +66,11 @@ ScopeWeaver 外部での送信制御が必要です。
 全体の「承認記録」、タスク内の「インターセプトの承認」、会話内の承認カードは、すべて展開して全詳細を表示できます。表示は [AegisHook の承認詳細コンポーネント](https://github.com/RuoJi6/AegisHook/blob/main/web/src/components/CallDetail.vue)に従い、上流のコンポーネントとテーマを再利用しています。
 
 <a id="asset-sync-scopesentry"></a>
+コマンド、理由、一致したルール、タスク ID、`#記録番号` で記録を検索し、ステータス、決定元、リクエスト日で絞り込めます。
+**エクスポート**は、表示中のページだけでなく条件に一致するすべての記録を CSV または JSON で保存します。ファイルには記録された
+ツールのパラメーターと結果が含まれるため、監査記録と同じように管理してください。同じエクスポートは
+`GET /api/intercept/export?format=csv|json` でも利用できます。
+
 ## 資産の同期（ScopeSentry）
 
 [ScopeSentry](https://github.com/Autumn-27/ScopeSentry) から資産データを直接同期し、同じデータの二重収集を避けられます:

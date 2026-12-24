@@ -284,13 +284,6 @@ func (d *DB) ListAllIntercepts(limit int) ([]InterceptApprovalRow, error) {
 	return out, rows.Err()
 }
 
-// InterceptApprovalFilter combines exact status and decision-source filters.
-// Empty fields include all values.
-type InterceptApprovalFilter struct {
-	Status         string
-	DecisionSource string
-}
-
 // ListAllInterceptsPage returns one 1-based page and the total matching count.
 func (d *DB) ListAllInterceptsPage(page, size int, filter InterceptApprovalFilter) ([]InterceptApprovalRow, int, error) {
 	return d.listInterceptsPage("", page, size, filter)
@@ -331,23 +324,9 @@ func (d *DB) listInterceptsPage(taskID string, page, size int, filter InterceptA
 	}
 	offset := (page - 1) * size
 
-	conditions := []string{}
-	args := []any{}
-	add := func(column, value string) {
-		if value != "" {
-			args = append(args, value)
-			conditions = append(conditions, column+"=$"+fmt.Sprint(len(args)))
-		}
-	}
-	add("ip.task_id", taskID)
-	add("ip.status", filter.Status)
-	add(approvalDecisionSource, filter.DecisionSource)
-	where := ""
-	if len(conditions) > 0 {
-		where = " WHERE " + strings.Join(conditions, " AND ")
-	}
+	where, args := filter.where(taskID)
 	var total int
-	if err := d.QueryRow("SELECT COUNT(*) FROM intercept_pending ip"+where, args...).Scan(&total); err != nil {
+	if err := d.QueryRow("SELECT COUNT(*)"+approvalRowJoins+where, args...).Scan(&total); err != nil {
 		return nil, 0, err
 	}
 
