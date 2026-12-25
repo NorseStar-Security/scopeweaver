@@ -14,6 +14,7 @@ func init() {
 		"audit.task":                 {En: "Task", Ko: "작업", ZhHans: "任务", ZhHant: "任務", Ja: "タスク", Es: "Tarea"},
 		"audit.conversation":         {En: "Conversation", Ko: "대화", ZhHans: "对话", ZhHant: "對話", Ja: "会話", Es: "Conversación"},
 		"audit.agent":                {En: "Agent", Ko: "에이전트", ZhHans: "代理", ZhHant: "代理", Ja: "エージェント", Es: "Agente"},
+		"audit.decided_by":           {En: "Decided by", Ko: "결정한 주체", ZhHans: "决定者", ZhHant: "決定者", Ja: "決定者", Es: "Decidido por"},
 		"audit.execution":            {En: "Execution status", Ko: "실행 상태", ZhHans: "执行状态", ZhHant: "執行狀態", Ja: "実行状態", Es: "Estado de ejecución"},
 		"format must be csv or json": {En: "format must be csv or json", Ko: "format은 csv 또는 json이어야 합니다", ZhHans: "format 必须是 csv 或 json", ZhHant: "format 必須是 csv 或 json", Ja: "format は csv または json である必要があります", Es: "format debe ser csv o json"},
 		"q must be valid text of at most %d characters":                  {En: "q must be valid text of at most %d characters", Ko: "q는 최대 %d자의 올바른 텍스트여야 합니다", ZhHans: "q 必须是最多 %d 个字符的有效文本", ZhHant: "q 必須是最多 %d 個字元的有效文字", Ja: "q は %d 文字以内の有効なテキストである必要があります", Es: "q debe ser un texto válido de %d caracteres como máximo"},

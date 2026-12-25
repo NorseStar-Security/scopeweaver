@@ -1408,6 +1408,8 @@ export interface InterceptApprovalRow extends InterceptPending {
   conv_title: string; // "" if no linked conversation
   conv_agent_key: string; // "" if no linked conversation
   rule_name: string; // "" if rule was deleted
+  // Who settled the request. "" while pending; unknown when an older record did not store it.
+  decided_by?: "human" | "rule" | "model" | "timeout" | "cancelled" | "unknown" | "";
 }
 
 // Asset synchronization from ScopeSentry.

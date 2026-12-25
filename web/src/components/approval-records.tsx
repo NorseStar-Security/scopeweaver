@@ -119,6 +119,15 @@ function ApprovalOrigin({ row, detail = false }: { row: InterceptApprovalRow; de
   );
 }
 
+const deciders = {
+  human: "app.decidedHuman",
+  rule: "app.decidedRule",
+  model: "app.decidedModel",
+  timeout: "app.decidedTimeout",
+  cancelled: "app.decidedCancelled",
+  unknown: "app.decidedUnknown",
+} as const;
+
 function StatusBadge({ status }: { status: string }) {
   "use no memo";
   const { t: swt, locale: swLocale } = useI18n();
@@ -473,6 +482,12 @@ export function ApprovalDetail({
             <dd>{fmtTime(row.created_at)}</dd>
             <dt className="text-muted-foreground">{swt("interface.m2108")}</dt>
             <dd>{fmtTime(current.decided_at)}</dd>
+            {current.decided_by ? (
+              <>
+                <dt className="text-muted-foreground">{swt("app.decidedBy")}</dt>
+                <dd>{swt(deciders[current.decided_by])}</dd>
+              </>
+            ) : null}
             {audit?.rule_name ? (
               <>
                 <dt className="text-muted-foreground">{swt("interface.m2109")}</dt>
@@ -687,10 +702,10 @@ function ApprovalTable({
           <TableHead className="hidden w-14 sm:table-cell">#</TableHead>
           <TableHead className="md:w-28">{swt("interface.m0292")}</TableHead>
           <TableHead className="hidden md:table-cell">{swt("interface.m0251")}</TableHead>
-          <TableHead className="hidden w-36 lg:table-cell">{swt("interface.m0512")}</TableHead>
-          <TableHead className="hidden w-48 xl:table-cell">{swt("interface.m2138")}</TableHead>
-          <TableHead className="w-44">{swt("interface.m0191")}</TableHead>
-          <TableHead className="hidden w-44 lg:table-cell">{swt("interface.m2107")}</TableHead>
+          <TableHead className="hidden w-32 lg:table-cell">{swt("interface.m0512")}</TableHead>
+          <TableHead className="hidden w-64 xl:table-cell">{swt("interface.m2138")}</TableHead>
+          <TableHead className="w-36">{swt("interface.m0191")}</TableHead>
+          <TableHead className="hidden w-36 lg:table-cell">{swt("interface.m2107")}</TableHead>
           <TableHead className="hidden w-44 2xl:table-cell">{swt("interface.m2108")}</TableHead>
         </TableRow>
       </TableHeader>
@@ -748,7 +763,12 @@ function ApprovalTable({
                   <MatchCell row={row} />
                 </TableCell>
                 <TableCell>
-                  <StatusBadge status={row.status} />
+                  <div className="flex flex-col items-start gap-1">
+                    <StatusBadge status={row.status} />
+                    {row.decided_by ? (
+                      <span className="text-muted-foreground text-xs">{swt(deciders[row.decided_by])}</span>
+                    ) : null}
+                  </div>
                 </TableCell>
                 <TableCell className="hidden text-muted-foreground text-xs lg:table-cell">
                   {fmtTime(row.created_at)}
@@ -914,7 +934,9 @@ export function ApprovalRecords({ taskId }: { taskId?: string }) {
       // Optimistically drop the decided item from the independent pending queue
       // for instant feedback; the re-fetch below reconciles with server truth.
       setRows((prev) =>
-        prev.map((row) => (row.id === id ? { ...row, status: decision, decided_at: new Date().toISOString() } : row)),
+        prev.map((row) =>
+          row.id === id ? { ...row, status: decision, decided_by: "human", decided_at: new Date().toISOString() } : row,
+        ),
       );
       setPendingRows((prev) => prev.filter((row) => row.id !== id));
       setRevision((v) => v + 1);
