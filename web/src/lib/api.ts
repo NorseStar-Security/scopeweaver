@@ -1271,7 +1271,7 @@ export const api = {
 
   // Global tool interception scope configuration.
   interceptGetToolConfig: async (): Promise<{ enabled_tools: string[] }> => {
-    if (MOCK) return { enabled_tools: ["bash"] };
+    if (MOCK) return mockHandle("GET", "/intercept/tool-config");
     const token = getToken();
     const r = await fetch("/api/intercept/tool-config", {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
