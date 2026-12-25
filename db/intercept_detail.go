@@ -32,6 +32,7 @@ type InterceptAudit struct {
 	ModelFallback    bool                    `json:"model_fallback,omitempty"`
 	ModelInput       json.RawMessage         `json:"model_input,omitempty"`
 	ModelInputDigest string                  `json:"model_input_digest,omitempty"`
+	DecidedBy        string                  `json:"decided_by,omitempty"` // human | timeout | cancelled; empty for older rows
 	InitialAction    string                  `json:"initial_action"`
 	InitialReason    string                  `json:"initial_reason"`
 	EffectiveAction  string                  `json:"effective_action,omitempty"`
@@ -56,7 +57,7 @@ func scanInterceptDetail(row interface{ Scan(...any) error }) (*InterceptDetail,
 	err := row.Scan(
 		&out.ID, &out.RuleID, &out.ConversationID, &out.TaskID, &out.AgentName,
 		&out.ToolName, &out.ToolInput, &out.Status, &out.Reason, &out.DecidedAt, &out.CreatedAt,
-		&out.DecisionSource, &out.ConvTitle, &out.ConvAgentKey, &out.RuleName, &raw,
+		&out.DecisionSource, &out.ConvTitle, &out.ConvAgentKey, &out.RuleName, &out.DecidedBy, &raw,
 	)
 	if err != nil {
 		return nil, err
@@ -98,15 +99,24 @@ func (d *DB) EachInterceptDetail(ctx context.Context, taskID string, filter Inte
 	return rows.Err()
 }
 
+// Who settled a request that waited for a person. Rule and model verdicts need no
+// marker: their initial action was already final.
+const (
+	DecidedByHuman     = "human"
+	DecidedByTimeout   = "timeout"
+	DecidedByCancelled = "cancelled"
+)
+
 // ResolveIntercept atomically settles a pending request. A timeout cannot
 // overwrite a human decision and repeat decisions cannot rewrite history.
-func (d *DB) ResolveIntercept(id int64, status, action, reason string) (bool, error) {
+func (d *DB) ResolveIntercept(id int64, status, action, reason, decidedBy string) (bool, error) {
 	execution := "not_executed"
 	if action == "allow" {
 		execution = "awaiting_result"
 	}
 	patch, err := json.Marshal(map[string]any{
 		"effective_action": action, "decision_reason": reason, "execution_status": execution,
+		"decided_by": decidedBy,
 	})
 	if err != nil {
 		return false, err

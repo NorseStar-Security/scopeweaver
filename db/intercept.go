@@ -215,13 +215,16 @@ type InterceptApprovalRow struct {
 	ConvTitle    string `json:"conv_title"`
 	ConvAgentKey string `json:"conv_agent_key"`
 	RuleName     string `json:"rule_name"`
+	// DecidedBy names who settled the request: human, rule, model, timeout or
+	// cancelled. "" while it waits; unknown when an older row did not record it.
+	DecidedBy string `json:"decided_by"`
 }
 
 func scanInterceptApprovalRow(rows interface{ Scan(...any) error }, r *InterceptApprovalRow) error {
 	return rows.Scan(
 		&r.ID, &r.RuleID, &r.ConversationID, &r.TaskID, &r.AgentName,
 		&r.ToolName, &r.ToolInput, &r.Status, &r.Reason, &r.DecidedAt, &r.CreatedAt,
-		&r.DecisionSource, &r.ConvTitle, &r.ConvAgentKey, &r.RuleName,
+		&r.DecisionSource, &r.ConvTitle, &r.ConvAgentKey, &r.RuleName, &r.DecidedBy,
 	)
 }
 
@@ -230,11 +233,21 @@ const approvalDecisionSource = `COALESCE(NULLIF(ip.decision_source,''), CASE
  WHEN ip.rule_id IS NOT NULL THEN 'rule'
  WHEN ip.reason LIKE '[Model]%' OR ip.reason LIKE '[모델]%' OR ip.reason LIKE '[模型]%' THEN 'model' ELSE 'unknown' END)`
 
+// approvalDecidedBy never guesses: an older denial after a request for approval may
+// have been a person or a cancelled worker, so it stays unknown.
+const approvalDecidedBy = `CASE
+ WHEN ip.status='pending' THEN ''
+ WHEN COALESCE(ip.audit->>'decided_by','') <> '' THEN ip.audit->>'decided_by'
+ WHEN ip.status='timeout' THEN 'timeout'
+ WHEN ip.audit->>'initial_action' IN ('allow','deny') THEN ` + approvalDecisionSource + `
+ WHEN ip.audit->>'initial_action'='ask' AND ip.status='allowed' THEN 'human'
+ ELSE 'unknown' END`
+
 const approvalRowColumns = `ip.id, ip.rule_id, ip.conversation_id, ip.task_id, ip.agent_name,
        ip.tool_name, ip.tool_input, ip.status, ip.reason, ip.decided_at, ip.created_at, ` + approvalDecisionSource + `,
        COALESCE(c.title,'') AS conv_title,
        COALESCE(c.agent_key,'') AS conv_agent_key,
-       COALESCE(ir.name,'') AS rule_name`
+       COALESCE(ir.name,'') AS rule_name, ` + approvalDecidedBy + ` AS decided_by`
 
 const approvalRowJoins = `
 FROM intercept_pending ip

@@ -43,6 +43,7 @@ func TestInterceptCSV(t *testing.T) {
 	record.ID = 7
 	record.CreatedAt, record.DecidedAt = requested, &decided
 	record.Status, record.DecisionSource = "denied", "rule"
+	record.DecidedBy = "human"
 	record.ToolName = "bash"
 	record.ToolInput = json.RawMessage(`{"command":"echo \"a,b\""}`)
 	record.Reason = "=HYPERLINK(\"http://x\")\nsecond line"
@@ -50,7 +51,7 @@ func TestInterceptCSV(t *testing.T) {
 
 	rows := readInterceptCSV(t, locale.En, record)
 	want := []string{"7", "2026-03-01T00:00:00Z", "2026-03-01T00:01:00Z", "denied", "rule", "bash",
-		`{"command":"echo \"a,b\""}`, "deleted rule", "'=HYPERLINK(\"http://x\")\nsecond line", "42", "", "", "not_executed"}
+		`{"command":"echo \"a,b\""}`, "deleted rule", "'=HYPERLINK(\"http://x\")\nsecond line", "42", "", "", "not_executed", "human"}
 	if len(rows) != 2 || strings.Join(rows[1], "|") != strings.Join(want, "|") {
 		t.Fatalf("got %q\nwant %q", rows, want)
 	}

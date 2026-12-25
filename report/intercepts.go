@@ -15,6 +15,7 @@ import (
 var interceptCSVColumns = []string{
 	"audit.requested_at", "audit.decided_at", "audit.status", "audit.source", "audit.tool", "audit.parameters",
 	"audit.rule", "audit.reason", "audit.task", "audit.conversation", "audit.agent", "audit.execution",
+	"audit.decided_by", // appended last so existing column positions keep working
 }
 
 // InterceptCSV writes approval records as CSV rows with a UTF-8 BOM for Excel.
@@ -65,7 +66,7 @@ func (c *InterceptCSV) Write(r *db.InterceptDetail) error {
 	}
 	row := []string{
 		strconv.FormatInt(r.ID, 10), csvTime(&r.CreatedAt), csvTime(r.DecidedAt), r.Status, r.DecisionSource,
-		r.ToolName, string(r.ToolInput), rule, r.Reason, task, conversation, r.AgentName, execution,
+		r.ToolName, string(r.ToolInput), rule, r.Reason, task, conversation, r.AgentName, execution, r.DecidedBy,
 	}
 	for i := range row {
 		row[i] = plainCell(row[i])

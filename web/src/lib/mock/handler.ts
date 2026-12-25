@@ -1609,6 +1609,49 @@ function route(m: string, path: string, seg: string[], q: URLSearchParams, b: Re
     const task = mockTasks.find((item) => item.id === seg[1]);
     return { id: seg[1], paused: Boolean(task?.paused), queued: Boolean(task?.queued), status: task?.status ?? "" };
   }
+  if (m === "GET" && seg[0] === "tasks" && seg.length === 3 && seg[1] === D.ACTIVE_TASK) {
+    if (seg[2] === "goals") return { goals: D.taskGoals };
+    if (seg[2] === "constraints") return { constraints: D.taskConstraints };
+    if (seg[2] === "intercept-rules") return { rules: D.taskAssetRules };
+  }
+  // An idle session. Without it the generic [] fallback crashes every chat view.
+  if (
+    m === "GET" &&
+    ((seg[0] === "tasks" && seg[2] === "chat" && seg[3] === "controls" && seg.length === 4) ||
+      (seg[0] === "conversations" && seg[2] === "controls" && seg.length === 3))
+  )
+    return {
+      session: {
+        conversation_id: seg[0] === "conversations" ? seg[1] : "0",
+        task_id: seg[0] === "tasks" ? seg[1] : "0",
+        exploration_id: "0",
+        main_seg: Number(q.get("seg")) || 0,
+      },
+      revision: "0",
+      history_revision: "0",
+      paused: false,
+      active: null,
+      inputs: [],
+      capabilities: {},
+    };
+  if (m === "GET" && path.endsWith("/controls/context"))
+    return {
+      history_revision: "0",
+      sequence: "0",
+      profile_id: "1",
+      model: "claude-opus-4-8",
+      compactor: "",
+      source: "",
+      summary: "",
+      updated_at: "",
+      window: 200000,
+      used: 0,
+      output_reserve: 0,
+      headroom: 200000,
+      compression_count: 0,
+      estimated: true,
+      categories: [],
+    };
   if (seg[0] === "tasks" && seg[2] === "chat" && seg[3] === "status") return { running: false };
   if (seg[0] === "tasks" && seg[2] === "chat" && seg[3] === "stop") return { status: "stopped" };
   if (path === "/active") {
@@ -2523,6 +2566,8 @@ function route(m: string, path: string, seg: string[], q: URLSearchParams, b: Re
     if (b.decision !== "allowed" && b.decision !== "denied") throw new Error(swt("interface.m2834"));
     row.status = b.decision;
     row.decided_at = new Date().toISOString();
+    const settled = mockInterceptHistory.find((r) => r.id === id);
+    if (settled) settled.decided_by = "human";
     const detail = mockInterceptDetails[id];
     if (detail) {
       detail.effective_action = b.decision === "allowed" ? "allow" : "deny";
@@ -2549,7 +2594,7 @@ function route(m: string, path: string, seg: string[], q: URLSearchParams, b: Re
       );
     const cell = (value: unknown) => `"${String(value ?? "").replaceAll('"', '""')}"`;
     return [
-      "ID,Requested at,Decided at,Status,Tool,Parameters,Matched rule,Reason,Task,Agent",
+      "ID,Requested at,Decided at,Status,Tool,Parameters,Matched rule,Reason,Task,Agent,Decided by",
       ...rows.map((r) =>
         [
           r.id,
@@ -2562,6 +2607,7 @@ function route(m: string, path: string, seg: string[], q: URLSearchParams, b: Re
           r.reason,
           r.task_id,
           r.agent_name,
+          r.decided_by,
         ]
           .map(cell)
           .join(","),
@@ -2581,7 +2627,10 @@ function route(m: string, path: string, seg: string[], q: URLSearchParams, b: Re
       page_size: size,
     };
   }
-  if (path === "/intercept/tool-config") return { enabled_tools: ["bash"] };
+  if (path === "/intercept/tool-config")
+    return {
+      enabled_tools: ["Bash", "WebFetch", "web_search", "shell_open", "shell_send", "Write", "Edit", "MultiEdit"],
+    };
   if (path === "/intercept/judge" && m === "GET")
     return {
       enabled: false,
